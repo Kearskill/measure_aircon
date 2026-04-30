@@ -1,4 +1,10 @@
+// lib/main.dart
+
 import 'package:flutter/material.dart';
+
+// Import the dashboard page you created.
+// Adjust the path if your folder structure is different.
+import 'features/dashboard/screens/dashboard_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -29,10 +35,11 @@ class DashboardLayout extends StatefulWidget {
 }
 
 class _DashboardLayoutState extends State<DashboardLayout> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 0; // Starts on Dashboard
 
-  // Placeholder pages mapping to the React components
+  // Added DashboardPage to the beginning of the list
   final List<Widget> _pages = const [
+    DashboardPage(),
     AnalyticsPage(),
     ControlPage(),
     SavingsPage(),
@@ -73,29 +80,25 @@ class _DashboardLayoutState extends State<DashboardLayout> {
           ],
         ),
         actions: [
-          _buildNavButton(0, 'Analytics', Icons.bar_chart),
-          _buildNavButton(1, 'Control', Icons.tune),
-          _buildNavButton(2, 'Savings', Icons.savings_outlined),
+          // Added Dashboard button at index 0 and shifted the rest
+          _buildNavButton(0, 'Dashboard', Icons.dashboard),
+          _buildNavButton(1, 'Analytics', Icons.bar_chart),
+          _buildNavButton(2, 'Control', Icons.tune),
+          _buildNavButton(3, 'Savings', Icons.savings_outlined),
           const SizedBox(width: 16),
         ],
       ),
       body: Column(
         children: [
           // Main Content
-          Expanded(
-            child: Center(
-              child: _pages[_selectedIndex],
-            ),
-          ),
-          
+          Expanded(child: Center(child: _pages[_selectedIndex])),
+
           // Footer
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border(
-                top: BorderSide(color: Colors.grey[200]!),
-              ),
+              border: Border(top: BorderSide(color: Colors.grey[200]!)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: Wrap(
@@ -123,7 +126,7 @@ class _DashboardLayoutState extends State<DashboardLayout> {
     final isSelected = _selectedIndex == index;
     // Check screen width for responsive text hiding (similar to sm:inline)
     final screenWidth = MediaQuery.of(context).size.width;
-    final showText = screenWidth > 600; 
+    final showText = screenWidth > 600;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
@@ -142,16 +145,14 @@ class _DashboardLayoutState extends State<DashboardLayout> {
             ? Text(
                 label,
                 style: TextStyle(
-                  fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
               )
             : const SizedBox.shrink(),
         style: TextButton.styleFrom(
           foregroundColor: isSelected ? Colors.blue[600] : Colors.grey[600],
           backgroundColor: isSelected ? Colors.blue[50] : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
@@ -160,6 +161,7 @@ class _DashboardLayoutState extends State<DashboardLayout> {
 }
 
 // --- Dummy Page Components ---
+// Once you build these out, move them to their own files and import them!
 
 class AnalyticsPage extends StatelessWidget {
   const AnalyticsPage({super.key});
