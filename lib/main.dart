@@ -1,9 +1,20 @@
 // lib\main.dart
 
 import 'package:flutter/material.dart';
+import 'package:iot_dashboard/seed_firestore.dart';
 import 'features/dashboard/screens/dashboard_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
-void main() {
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await addAnalyticsFields();
   runApp(const MeasureAirconApp());
 }
 
@@ -14,7 +25,7 @@ class MeasureAirconApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'IoT Energy Dashboard',
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false,  
       theme: ThemeData(primarySwatch: Colors.blue),
       // Point directly to the Dashboard Page we just created
       home: const DashboardPage(),

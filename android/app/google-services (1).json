@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "515762365379",
+    "project_id": "thermalearn",
+    "storage_bucket": "thermalearn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:515762365379:android:fd975f7709585e6a065376",
+        "android_client_info": {
+          "package_name": "com.example.measure_aircon_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9GYD-MnXW07sPbPVPd7gc8UQEfRJYPkM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
