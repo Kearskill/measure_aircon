@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 // Import your other feature screens
 import '../../analytics/screens/analytics_page.dart';
+import '../../booking/screens/booking_page.dart';
 import '../../device_control/screens/control_page.dart';
 import '../../energy_savings/screens/saving_page.dart';
 
@@ -22,6 +23,7 @@ class _DashboardPageState extends State<DashboardPage> {
     AnalyticsPage(),
     ControlPage(),
     SavingsPage(),
+    BookingPage(),
   ];
 
   @override
@@ -107,6 +109,7 @@ class _DashboardPageState extends State<DashboardPage> {
         unselectedItemColor: Colors.grey[600],
         backgroundColor: Colors.white,
         elevation: 8,
+        type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart),
@@ -114,6 +117,8 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           BottomNavigationBarItem(icon: Icon(Icons.tune), label: 'Control'),
           BottomNavigationBarItem(icon: Icon(Icons.savings), label: 'Savings'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.calendar_month), label: 'Bookings'),
         ],
       ),
     );
