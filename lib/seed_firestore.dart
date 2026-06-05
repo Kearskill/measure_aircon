@@ -29,3 +29,23 @@ await db.collection('devices').doc('temperature_sensor').set({
 
 print('Analytics fields added');
 }
+
+Future<void> seedSavingsData() async {
+  final db = FirebaseFirestore.instance;
+  
+  // 6 months of realistic before/after AI electricity usage
+  final mockSavings = [
+    {'month': 'Jan', 'before': 450, 'after': 320},
+    {'month': 'Feb', 'before': 420, 'after': 290},
+    {'month': 'Mar', 'before': 480, 'after': 310},
+    {'month': 'Apr', 'before': 510, 'after': 350},
+    {'month': 'May', 'before': 530, 'after': 340},
+    {'month': 'Jun', 'before': 490, 'after': 280},
+  ];
+
+  for (var i = 0; i < mockSavings.length; i++) {
+    // We pad the index to ensure the months load in exact chronological order 
+    await db.collection('savings').doc('month_0${i}').set(mockSavings[i]);
+  }
+  print('Savings data seeded to Firestore!');
+}

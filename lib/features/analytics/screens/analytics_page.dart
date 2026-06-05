@@ -143,6 +143,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 metrics['temperature'] ??
                 metrics['currentTemperature'] ??
                 0;
+            
+            final occupancy = metrics['occupancy'] ?? 0; // sybau twin hahahah
 
         final data =
           generateMockData(
@@ -249,12 +251,20 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                     'Temperature',
                     '${temperature.toStringAsFixed(1)}°C',
                     Icons.thermostat,
+                    
                     Colors.orange,
+                  ),
+                  _buildMetricCard(
+                    'YOLO AI',
+                    occupancy > 0 ? '$occupancy Detected' : 'Room Empty',
+                    Icons.person_search,
+                    occupancy > 0 ? Colors.red : Colors.grey,
                   ),
                 ],
               ),
               const SizedBox(height: 24),
         
+              // Charts Section
               // Charts Section
               SizedBox(
                 height: 300,
@@ -265,33 +275,111 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Power Consumption (fl_chart area chart goes here)',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          'Power Consumption Trend',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, 
+                              fontSize: 16
+                          ),
                         ),
+                        const SizedBox(height: 24),
                         Expanded(
                           child: LineChart(
                             LineChartData(
-                              gridData: const FlGridData(show: false),
-                              titlesData: const FlTitlesData(show: false),
-                              borderData: FlBorderData(show: false),
+                              // 1. Setup Grid Lines
+                              gridData: FlGridData(
+                                show: true,
+                                drawVerticalLine: false,
+                                horizontalInterval: 500, // Draw a line every 500W
+                                getDrawingHorizontalLine: (value) {
+                                  return const FlLine(color: Colors.black12, strokeWidth: 1);
+                                },
+                              ),
+                              // 2. Setup Axes (X & Y Labels)
+                              titlesData: FlTitlesData(
+                                show: true,
+                                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                bottomTitles: AxisTitles(
+                                  sideTitles: SideTitles(
+                                    showTitles: true,
+                                    reservedSize: 30,
+                                    interval: 1,
+                                    getTitlesWidget: (value, meta) {
+                                      // Only show labels for valid data points
+                                      if (value.toInt() >= 0 && value.toInt() < data.length) {
+                                        // Space out labels dynamically based on time range (7d vs 90d)
+                                        if (data.length > 10 && value.toInt() % (data.length ~/ 6) != 0) {
+                                          return const SizedBox();
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(top: 8.0),
+                                          child: Text(
+                                            data[value.toInt()].time,
+                                            style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                          ),
+                                        );
+                                      }
+                                      return const SizedBox();
+                                    },
+                                  ),
+                                ),
+                                leftTitles: AxisTitles(
+                                  sideTitles: SideTitles(
+                                    showTitles: true,
+                                    reservedSize: 45,
+                                    getTitlesWidget: (value, meta) {
+                                      return Text(
+                                        '${value.toInt()}W',
+                                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              // 3. Setup Chart Borders
+                              borderData: FlBorderData(
+                                show: true,
+                                border: const Border(
+                                  bottom: BorderSide(color: Colors.black12, width: 1),
+                                  left: BorderSide(color: Colors.black12, width: 1),
+                                ),
+                              ),
+                              // 4. Interactive Tooltips on touch
+                              lineTouchData: LineTouchData(
+                                touchTooltipData: LineTouchTooltipData(
+                                  getTooltipItems: (touchedSpots) {
+                                    return touchedSpots.map((LineBarSpot touchedSpot) {
+                                      return LineTooltipItem(
+                                        '${data[touchedSpot.x.toInt()].time}\n',
+                                        const TextStyle(color: Colors.white70, fontSize: 12),
+                                        children: [
+                                          TextSpan(
+                                            text: '${touchedSpot.y.toStringAsFixed(1)} W',
+                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                          ),
+                                        ],
+                                      );
+                                    }).toList();
+                                  },
+                                ),
+                              ),
+                              // 5. Draw the Area Chart
                               lineBarsData: [
                                 LineChartBarData(
                                   spots: data
                                       .asMap()
                                       .entries
-                                      .map(
-                                        (e) =>
-                                            FlSpot(e.key.toDouble(), e.value.power),
-                                      )
+                                      .map((e) => FlSpot(e.key.toDouble(), e.value.power))
                                       .toList(),
                                   isCurved: true,
                                   color: Colors.blue,
-                                  barWidth: 2,
+                                  barWidth: 3,
+                                  isStrokeCapRound: true,
+                                  dotData: const FlDotData(show: false),
                                   belowBarData: BarAreaData(
                                     show: true,
-                                    color: Colors.blue.withOpacity(0.3),
+                                    color: Colors.blue.withOpacity(0.2), // The colored area under the curve
                                   ),
-                                  dotData: const FlDotData(show: false),
                                 ),
                               ],
                             ),
