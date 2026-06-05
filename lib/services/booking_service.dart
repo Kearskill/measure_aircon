@@ -125,4 +125,8 @@ class BookingService {
       'status': 'scheduled',
     });
   }
+
+  Future<void> deleteBooking(String bookingId) async {
+    await _db.collection('bookings').doc(bookingId).delete();
+  }
 }

@@ -195,6 +195,42 @@ class _BookingPageState extends State<BookingPage> {
     );
   }
 
+  Future<void> _confirmDelete(Booking booking) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12)),
+        title: const Text('Delete Booking',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(
+          'Delete the booking for ${booking.roomId} on '
+          '${DateFormat('MMM d').format(booking.startTime)} '
+          '(${DateFormat('HH:mm').format(booking.startTime)} – '
+          '${DateFormat('HH:mm').format(booking.endTime)})?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[600],
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await BookingService().deleteBooking(booking.id);
+    }
+  }
+
   Widget _buildBookingCard(Booking booking) {
     final statusColor = _statusColor(booking.status);
     return Card(
@@ -274,6 +310,12 @@ class _BookingPageState extends State<BookingPage> {
                   style: TextStyle(
                       fontSize: 11, color: Colors.grey[500]),
                   textAlign: TextAlign.end,
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () => _confirmDelete(booking),
+                  child: Icon(Icons.delete_outline,
+                      size: 18, color: Colors.red[300]),
                 ),
               ],
             ),
